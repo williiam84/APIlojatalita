@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Admin - Produtos</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#f5f5f5; }
+  header { background:#651616; color:white; padding:15px; text-align:center; }
+  table { width:90%; margin:20px auto; border-collapse: collapse; background:white; }
+  th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+  th { background:#f5c144; color:#651616; }
+  button { padding:5px 10px; margin:2px; border:none; border-radius:4px; cursor:pointer; }
+  .btn-add { background:#651616; color:white; display:block; margin:20px auto; }
+  .btn-edit { background:#f5c144; color:#651616; }
+  .btn-del { background:#c0392b; color:white; }
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+           background: rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+  .modal-content { background:white; padding:20px; border-radius:8px; width:300px; }
+  .modal-content input, select { width:100%; padding:8px; margin:5px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Painel de Produtos</h1>
+</header>
+
+<button class="btn-add" id="btnOpenModal">Adicionar Produto</button>
+
+<table id="tabela-produtos">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Preço</th>
+      <th>Status</th>
+      <th>Imagem</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h3 id="modalTitulo">Adicionar Produto</h3>
+    <input type="text" id="nome" placeholder="Nome do produto">
+    <input type="number" id="preco" placeholder="Preço">
+    <select id="status">
+      <option value="Ativo">Ativo</option>
+      <option value="Inativo">Inativo</option>
+    </select>
+    <input type="file" id="imagem">
+    <button id="salvar">Salvar</button>
+    <button id="fechar">Cancelar</button>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+
+const modal = document.getElementById('modal');
+const btnOpenModal = document.getElementById('btnOpenModal');
+const btnFechar = document.getElementById('fechar');
+const btnSalvar = document.getElementById('salvar');
+let produtoEditando = null;
+
+// Abrir modal
+btnOpenModal.onclick = () => {
+  produtoEditando = null;
+  document.getElementById('modalTitulo').textContent = 'Adicionar Produto';
+  document.getElementById('nome').value = '';
+  document.getElementById('preco').value = '';
+  document.getElementById('status').value = 'Ativo';
+  document.getElementById('imagem').value = '';
+  modal.style.display = 'flex';
+};
+
+// Fechar modal
+btnFechar.onclick = () => modal.style.display = 'none';
+
+// Carregar produtos
+async function carregarProdutos() {
+  const tbody = document.querySelector('#tabela-produtos tbody');
+  tbody.innerHTML = '';
+  try {
+    const res = await fetch(`${API}/list-produtos`);
+    const produtos = await res.json();
+    produtos.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${p.id}</td>
+        <td>${p.nome}</td>
+        <td>R$ ${parseFloat(p.preco).toFixed(2)}</td>
+        <td>${p.status}</td>
+        <td>${p.imagem ? `<img src="${API}/image/${p.imagem}" width="50">` : '-'}</td>
+        <td>
+          <button class="btn-edit" onclick="editarProduto(${p.id}, '${p.nome}', ${p.preco}, '${p.status}')">Editar</button>
+          <button class="btn-del" onclick="excluirProduto(${p.id})">Excluir</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch(e) {
+    alert('Erro ao carregar produtos');
+    console.error(e);
+  }
+}
+
+// Salvar produto (adicionar ou editar)
+btnSalvar.onclick = async () => {
+  const nome = document.getElementById('nome').value.trim();
+  const preco = parseFloat(document.getElementById('preco').value);
+  const status = document.getElementById('status').value;
+  const imagem = document.getElementById('imagem').files[0];
+
+  if(!nome || isNaN(preco)){
+    alert('Preencha nome e preço válidos!');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('nome', nome);
+  formData.append('preco', preco);
+  formData.append('status', status);
+  if(imagem) formData.append('imagem', imagem);
+
+  const url = produtoEditando ? `${API}/edit-produto/${produtoEditando}` : `${API}/add-produto`;
+  const metodo = produtoEditando ? 'PUT' : 'POST';
+
+  try {
+    const res = await fetch(url, { method: metodo, body: formData });
+    const data = await res.json();
+    if(data.sucesso){
+      alert(data.mensagem);
+      modal.style.display = 'none';
+      carregarProdutos();
+    } else {
+      alert('Erro: ' + data.mensagem);
+    }
+  } catch(e){
+    alert('Erro ao salvar produto');
+    console.error(e);
+  }
+};
+
+// Editar produto
+function editarProduto(id, nome, preco, status){
+  produtoEditando = id;
+  document.getElementById('modalTitulo').textContent = 'Editar Produto';
+  document.getElementById('nome').value = nome;
+  document.getElementById('preco').value = preco;
+  document.getElementById('status').value = status;
+  document.getElementById('imagem').value = '';
+  modal.style.display = 'flex';
+}
+
+// Excluir produto
+async function excluirProduto(id){
+  if(!confirm('Deseja realmente excluir este produto?')) return;
+  try {
+    const res = await fetch(`${API}/delete-produto/${id}`, { method:'DELETE' });
+    const data = await res.json();
+    if(data.sucesso){
+      alert(data.mensagem);
+      carregarProdutos();
+    } else {
+      alert('Erro: ' + data.mensagem);
+    }
+  } catch(e){
+    alert('Erro ao excluir produto');
+    console.error(e);
+  }
+}
+const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+// Redireciona se não for admin
+if (!usuario || usuario.tipo !== 'admin') {
+  alert('Acesso negado! Apenas administradores podem entrar aqui.');
+  window.location.href = 'paginainicial.html';
+}
+
+document.addEventListener('DOMContentLoaded', carregarProdutos);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Página Inicial - ChupChup</title>
+  <style>
+    :root{
+      --yellow:#f5c144;
+      --accent:#651616;
+      --card-bg:#ffffff;
+      --muted:#666;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, Arial, sans-serif;
+      background:#ffffff; /* você pedia fundo branco */
+      color:#222;
+    }
+
+    header{
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:12px 16px;
+      position:fixed;
+      top:0; left:0; right:0;
+      height:72px;
+      z-index:1000;
+    }
+    header img.logo{ width:64px; height:64px; object-fit:cover; border-radius:8px; }
+    nav{ margin-left:auto; display:flex; gap:14px; align-items:center; }
+    nav a{ color:white; text-decoration:none; font-weight:600; }
+    nav a span{ background:rgba(255,255,255,0.15); padding:4px 8px; border-radius:10px; margin-left:6px; }
+
+    main{ padding:100px 16px 120px; max-width:1100px; margin:0 auto; }
+
+    /* Seções */
+    .secao{ display:none; }
+    .secao.ativa{ display:block; }
+
+    /* Produtos grid */
+    .lista-produtos{
+      display:grid;
+      grid-template-columns: repeat(auto-fill,minmax(160px,1fr));
+      gap:16px;
+    }
+    .produto{
+      background:var(--card-bg);
+      border-radius:12px;
+      padding:12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      text-align:center;
+    }
+    .produto img{ width:100px; height:100px; object-fit:cover; margin-bottom:8px; border-radius:8px; }
+    .produto h3{ margin:6px 0; font-size:15px; color:#111; }
+    .produto p{ margin:6px 0; color:var(--muted); font-size:14px; }
+    .produto button{
+      margin-top:8px;
+      width:100%;
+      background:var(--yellow);
+      border:0;
+      padding:8px;
+      border-radius:8px;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    /* Perfil */
+    .perfil-box{ max-width:480px; margin:0 auto; background:#fff; padding:16px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.05); }
+    .perfil-box label{ display:block; font-size:13px; margin-top:8px; color:#444; }
+    .perfil-box input, .perfil-box select{
+      width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:6px;
+    }
+    .btn-salvar{ margin-top:12px; background:var(--accent); color:white; border:0; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+
+    /* Carrinho fixo (aparece apenas quando tiver items) */
+    #carrinho-fixo{
+      position:fixed;
+      left:16px;
+      right:16px;
+      bottom:16px;
+      display:none; /* só mostra quando houver items */
+      background:var(--yellow);
+      border-radius:12px;
+      padding:12px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.12);
+      z-index:1200;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    #carrinho-fixo .itens{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    #carrinho-fixo button{ background:#fff; color:var(--accent); border:0; padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; }
+
+    /* Popup finalizar pedido */
+    .overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:1500;}
+    .popup{ background:white; padding:18px; border-radius:12px; width:320px; max-width:90%; }
+    .popup h3{ margin:0 0 8px 0; }
+    .form-row{ margin-top:8px; }
+    .form-row label{ display:block; font-size:13px; color:#333; margin-bottom:6px; }
+    .form-row select, .form-row input{ width:100%; padding:8px; border-radius:8px; border:1px solid #ddd; }
+
+main {
+  padding: 100px 16px 120px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Inter', Arial, sans-serif;
+  color: #222;
+}
+
+/* ========== RODAPÉ PRINCIPAL ========== */
+.rodape {
+  background: linear-gradient(135deg, #f5c144, #f7d973);
+  padding: 60px 20px;
+  border-radius: 16px;
+  text-align: center;
+  margin-bottom: 40px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.rodape h2 {
+  font-size: 36px;
+  margin-bottom: 16px;
+  color: #651616;
+  line-height: 1.2;
+}
+
+.rodape p {
+  font-size: 18px;
+  margin-bottom: 24px;
+  color: #333;
+}
+
+.rodape .btn {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  background-color: #651616;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.rodape .btn:hover {
+  background-color: #843636;
+}
+
+/* ========== AVALIAÇÕES ========== */
+.avaliacoes {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.avaliacoes h2 {
+  font-size: 28px;
+  margin-bottom: 24px;
+  color: #651616;
+}
+
+.avaliacoes img {
+  width: 200px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 0 8px;
+  transition: transform 0.3s;
+}
+
+.avaliacoes img:hover {
+  transform: scale(1.05);
+}
+
+/* ========== PRE-FOOTER ========== */
+.pre-footer {
+  background: #f5f5f5;
+  padding: 40px 20px;
+  border-radius: 16px;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.pre-footer h2 {
+  font-size: 28px;
+  margin-bottom: 16px;
+  color: #651616;
+}
+
+.pre-footer p {
+  font-size: 16px;
+  margin-bottom: 24px;
+  color: #333;
+}
+
+.pre-footer button {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: #f5c144;
+  color: #651616;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 0 8px;
+  transition: 0.3s;
+}
+
+.pre-footer button:hover {
+  background-color: #f7d973;
+}
+
+/* ========== FOOTER ========== */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 40px 20px;
+  background-color: #651616;
+  color: #fff;
+  border-radius: 16px;
+}
+
+.footer img {
+  width: 100px;
+  margin-bottom: 16px;
+}
+
+.footer .link-rapidos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer .link-rapidos a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer .link-rapidos a:hover {
+  text-decoration: underline;
+}
+
+.footer .map iframe {
+  width: 100%;
+  height: 250px;
+  border-radius: 12px;
+  border: none;
+}
+
+/* ========== PRODUTOS ========== */
+#produtos h2 {
+  font-size: 32px;
+  margin-bottom: 24px;
+  text-align: center;
+  color: #651616;
+}
+
+.lista-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+   }
+    /* responsivo */
+    @media (max-width:600px){
+      header{ padding:10px; }
+      main{ padding:92px 12px 140px; }
+      .lista-produtos{ grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="image/logo.png" alt="logo">
+ 
+  <nav>
+    <a href="#" onclick="mostrarSecao('inicio')">Início</a>
+    <a href="#" onclick="mostrarSecao('produtos')">Produtos</a>
+    <a href="#" onclick="mostrarSecao('perfil')">Perfil</a>
+    <a href="#" onclick="mostrarSecao('carrinho')">Carrinho <span id="contador-carrinho">0</span></a>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" class="secao ativa">
+   <div class="rodape">
+    <h2>Descubra o sabor <br> autentico</h2>
+    <p>Tradição e qualidade em cada detalhe para quem aprecia o verdadeiro sabor.</p>
+    <button class="btn" onclick="mostrarSecao('produtos')">Cardapio</button>
+   </div>
+
+   <div class="avaliacoes">
+    <h2>O que as pessoas dizem!</h2>
+
+    <img src="image/depoimentos1.jpeg" alt="">
+    <img src="image/depoimentos2.jpeg" alt="">
+    <img src="image/depoimentos3.jpeg" alt="">
+   </div>
+
+   <div class="pre-footer">
+    <h2>Faça seu pedido agora mesmo!</h2>
+    <p>Entrega rápida e produtos sempre fresquinhos, do jeito que você merece.</p>
+    <a href=""><button onclick="mostrarSecao('produtos')">Delivery</button></a> <a href="https://api.whatsapp.com/send/?phone=5527997765557&text&type=phone_number&app_absent=0"><button>WhatsApp</button></a>
+   </div>
+<!--
+Telefone +55 27 99776-5557
+-->
+   <div class="footer">
+    <img src="image/logo.png" alt="">
+
+    <div class="link-rapidos">
+      <a href="">Início</a>
+      <a href="">Cardápio</a>
+      <a href="">Promoções</a>
+      <a href="">Fale conosco</a>
+    </div>
+
+    <div class="map">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3781.7248260606534!2d-39.73547252401667!3d-18.586440597882586!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xca68d51781a117%3A0x95d563eb9af08268!2sR.%20Faustino%20Lisboa%2C%20265%20-%20Concei%C3%A7%C3%A3o%20da%20Barra%2C%20ES%2C%2029960-000!5e0!3m2!1spt-BR!2sbr!4v1761236806123!5m2!1spt-BR!2sbr" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+   </div>
+   <a href="https://api.whatsapp.com/send/?phone=5527997765557&text&type=phone_number&app_absent=0">Telefone +55 27 99776-5557</a>
+  </section>
+
+  <section id="produtos" class="secao">
+    <h2>Produtos</h2>
+    <div id="lista-produtos" class="lista-produtos"></div>
+  </section>
+
+  <section id="perfil" class="secao">
+    <h2>Perfil</h2>
+    <div class="perfil-box">
+      <label>Nome (vindo do login)</label>
+      <input type="text" id="perfil-nome" disabled>
+
+      <label>E-mail (vindo do login)</label>
+      <input type="text" id="perfil-email" disabled>
+
+      <label>Endereço</label>
+      <input type="text" id="perfil-endereco" placeholder="Rua, referência...">
+
+      <label>Número da casa</label>
+      <input type="text" id="perfil-numero" placeholder="Número da casa">
+
+      <label>Bairro</label>
+      <select id="perfil-bairro">
+        <option value="">Selecione o bairro</option>
+         <option value="Santana">Santana</option>
+        <option value="São José">São José</option>
+        <option value="Urbens">Urbens</option>
+        <option value="Vila dos Pescadores">Vila dos Pescadores</option>
+        <option value="Antonio Lopez">Antonio Lopez</option>
+        <option value="Bugia">Bugia</option>
+        <option value="Centro">Centro</option>
+        <option value="Chácara do Atlântico">Chácara do Atlântico</option>
+        <option value="Coabh">Coabh</option>
+        <option value="Coabh 2">Coabh 2</option>
+        <option value="Favica">Favica</option>
+        <option value="Floresta">Floresta</option>
+        <option value="Guaxindimba">Guaxindimba</option>
+        <option value="Marcilio Dias 1">Marcilio Dias 1</option>
+        <option value="Marcilio Dias 2">Marcilio Dias 2</option>
+        <option value="Maria Manteiga">Maria Manteiga</option>
+        <option value="Nossa Senhora Aparecida">Nossa Senhora Aparecida</option>
+        <option value="Nova Bethânia">Nova Bethânia</option>
+        <option value="Nova Esperança">Nova Esperança</option>
+        <option value="Novo Horizonte">Novo Horizonte</option>
+        <option value="Quilombo Novo">Quilombo Novo</option>
+        <option value="Santiago">Santiago</option>
+        <option value="Santo Amaro">Santo Amaro</option>
+        <!-- ... -->
+        <!-- acrescente outros bairros -->
+      </select>
+
+      <button class="btn-salvar" id="btn-salvar-perfil">Salvar Perfil</button>
+    </div>
+  </section>
+
+  <section id="carrinho" class="secao">
+    <h2>Seu Carrinho</h2>
+    <div id="detalhe-carrinho">
+      <ul id="itens-carrinho"></ul>
+      <p><strong>Subtotal: R$ <span id="subtotal">0.00</span></strong></p>
+      <p id="taxas-info" style="color:#666"></p>
+      <button id="btn-finalizar">Finalizar Pedido</button>
+    </div>
+  </section>
+</main>
+
+<!-- carrinho fixo (aparece quando adicionar produtos) -->
+<div id="carrinho-fixo">
+  <div class="itens">
+    <strong id="carrinho-contador">0</strong> item(s)
+    <div id="mini-itens"></div>
+  </div>
+  <div>
+    <strong>R$ <span id="mini-total">0.00</span></strong>
+    <button id="btn-abre-popup">Finalizar</button>
+  </div>
+</div>
+
+<!-- popup finalizar pedido -->
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <h3>Finalizar pedido</h3>
+    <div class="form-row">
+      <label>Entrega ou Retirada?</label>
+      <select id="tipo-entrega">
+        <option value="entrega">Entrega</option>
+        <option value="retirada">Retirada</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Forma de pagamento</label>
+      <select id="forma-pag">
+        <option value="dinheiro">Dinheiro</option>
+        <option value="pix">PIX</option>
+        <option value="cartao">Cartão</option>
+      </select>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px;">
+      <button id="btn-confirmar-wh" style="flex:1; background:var(--accent); color:white; border:0; padding:8px; border-radius:8px;">Enviar WhatsApp</button>
+      <button id="btn-cancelar" style="flex:1; border:0; padding:8px; border-radius:8px; background:#eee;">Cancelar</button>
+    </div>
+  </div>
+</div>
+<script>
+// ===============================
+// CONFIGURAÇÕES E LOGIN
+// ===============================
+const API = '/api'; // usa mesma origem da página
+const userId = localStorage.getItem('userId');
+const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+
+if (!usuario || !userId) {
+  window.location.href = 'index.html';
+}
+
+// ===============================
+// PERFIL
+// ===============================
+const perfilNome = document.getElementById('perfil-nome');
+const perfilEmail = document.getElementById('perfil-email');
+const perfilEndereco = document.getElementById('perfil-endereco');
+const perfilNumero = document.getElementById('perfil-numero');
+const perfilBairro = document.getElementById('perfil-bairro');
+const btnSalvarPerfil = document.getElementById('btn-salvar-perfil');
+
+perfilNome.value = usuario.nome || '';
+perfilEmail.value = usuario.email || '';
+perfilEndereco.value = usuario.endereco || '';
+perfilNumero.value = usuario.numero_casa || '';
+perfilBairro.value = usuario.bairro || '';
+
+btnSalvarPerfil.addEventListener('click', async () => {
+  const endereco = perfilEndereco.value.trim();
+  const numero_casa = perfilNumero.value.trim();
+  const bairro = perfilBairro.value.trim();
+
+  if (!endereco || !numero_casa || !bairro) {
+    alert('Preencha endereço, número e bairro');
+    return;
+  }
+
+  // Atualiza localmente
+  usuario.endereco = endereco;
+  usuario.numero_casa = numero_casa;
+  usuario.bairro = bairro;
+  localStorage.setItem('usuario', JSON.stringify(usuario));
+  alert('Perfil salvo localmente (teste)');
+
+  // Envia para backend
+  try {
+    const res = await fetch(`${API}/atualizar-perfil/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endereco, numero_casa, bairro })
+    });
+
+    const data = await res.json();
+    if (data.sucesso) {
+      alert('Perfil salvo com sucesso no servidor!');
+    } else {
+      alert('Erro ao salvar perfil no servidor');
+    }
+  } catch (err) {
+    console.error('Erro ao salvar perfil no backend:', err);
+    alert('Erro ao salvar perfil no servidor');
+  }
+});
+
+// ===============================
+// PRODUTOS
+// ===============================
+const listaProdutosEl = document.getElementById('lista-produtos');
+let produtos = [];
+
+async function carregarProdutos() {
+  try {
+    const res = await fetch(`${API}/list-produtos`);
+    const data = await res.json();
+
+    if (Array.isArray(data) && data.length > 0) {
+      listaProdutosEl.innerHTML = '';
+      data
+        .filter(p => p.ativo === 1 || p.ativo === true) // só exibe produtos ativos
+        .forEach(p => {
+          const preco = parseFloat(p.preco || 0);
+          const div = document.createElement('div');
+          div.className = 'produto';
+          div.innerHTML = `
+            <img src="${p.imagem ? API + '/image/' + p.imagem : 'image/default.png'}" alt="${p.nome}">
+            <h3>${p.nome}</h3>
+            <p>R$ ${preco.toFixed(2)}</p>
+            <div style="display:flex; justify-content:center; gap:6px; margin-top:8px; align-items:center;">
+              <button class="menos" type="button">-</button>
+              <input class="qtd" type="number" value="1" min="1" style="width:48px; text-align:center; border-radius:6px; border:1px solid #ccc;">
+              <button class="mais" type="button">+</button>
+            </div>
+            <button class="btn-add" type="button" style="margin-top:6px;">Adicionar</button>
+          `;
+          listaProdutosEl.appendChild(div);
+
+          const inputQtd = div.querySelector('.qtd');
+          const btnMais = div.querySelector('.mais');
+          const btnMenos = div.querySelector('.menos');
+
+          btnMais.addEventListener('click', () => {
+            inputQtd.value = parseInt(inputQtd.value) + 1;
+          });
+
+          btnMenos.addEventListener('click', () => {
+            if (parseInt(inputQtd.value) > 1)
+              inputQtd.value = parseInt(inputQtd.value) - 1;
+          });
+
+          div.querySelector('.btn-add').addEventListener('click', () => {
+            adicionarCarrinho(p, parseInt(inputQtd.value));
+          });
+        });
+    } else {
+      listaProdutosEl.innerHTML = '<p>Não há produtos disponíveis.</p>';
+    }
+  } catch (err) {
+    console.error('Erro ao carregar produtos:', err);
+    listaProdutosEl.innerHTML = '<p>Erro ao carregar produtos.</p>';
+  }
+}
+window.onload = carregarProdutos;
+
+// ===============================
+// CARRINHO
+// ===============================
+const carrinhoFixo = document.getElementById('carrinho-fixo');
+const miniItens = document.getElementById('mini-itens');
+const miniTotal = document.getElementById('mini-total');
+const contadorCarrinho = document.getElementById('carrinho-contador');
+const itensCarrinho = document.getElementById('itens-carrinho');
+const subtotalEl = document.getElementById('subtotal');
+
+let carrinho = [];
+
+function adicionarCarrinho(prod, quantidade = 1) {
+  const existe = carrinho.find(x => x.id === prod.id);
+  if (existe) existe.qty += quantidade;
+  else carrinho.push({ id: prod.id, nome: prod.nome, preco: parseFloat(prod.preco || 0), qty: quantidade });
+  atualizarCarrinhoUI();
+}
+
+function removerDoCarrinho(id) {
+  carrinho = carrinho.filter(x => x.id !== id);
+  atualizarCarrinhoUI();
+}
+
+function atualizarCarrinhoUI() {
+  let subtotal = 0;
+  miniItens.innerHTML = '';
+  itensCarrinho.innerHTML = '';
+
+  if (carrinho.length === 0) {
+    carrinhoFixo.style.display = 'none';
+    contadorCarrinho.textContent = '0';
+    subtotalEl.textContent = '0.00';
+    miniTotal.textContent = '0.00';
+    return;
+  }
+
+  carrinhoFixo.style.display = 'flex';
+  const totalItems = carrinho.reduce((s, i) => s + i.qty, 0);
+  contadorCarrinho.textContent = totalItems;
+
+  carrinho.forEach(item => {
+    subtotal += item.preco * item.qty;
+
+    const span = document.createElement('span');
+    span.style.background = '#fff';
+    span.style.padding = '6px 8px';
+    span.style.borderRadius = '8px';
+    span.style.marginRight = '6px';
+    span.textContent = `${item.nome} x${item.qty}`;
+    miniItens.appendChild(span);
+
+    const li = document.createElement('li');
+    li.textContent = `${item.nome} - R$ ${item.preco.toFixed(2)} x ${item.qty}`;
+    const btnRem = document.createElement('button');
+    btnRem.textContent = 'Remover';
+    btnRem.style.marginLeft = '12px';
+    btnRem.onclick = () => removerDoCarrinho(item.id);
+    li.appendChild(btnRem);
+    itensCarrinho.appendChild(li);
+  });
+
+  subtotalEl.textContent = subtotal.toFixed(2);
+  miniTotal.textContent = subtotal.toFixed(2);
+}
+
+// ===============================
+// TROCAR SEÇÕES
+// ===============================
+function mostrarSecao(id) {
+  document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('ativa');
+}
+
+// ===============================
+// FINALIZAÇÃO WHATSAPP
+// ===============================
+const overlay = document.getElementById('overlay');
+const btnAbrePopup = document.getElementById('btn-abre-popup');
+const btnCancelar = document.getElementById('btn-cancelar');
+const btnConfirmarWH = document.getElementById('btn-confirmar-wh');
+const tipoEntregaEl = document.getElementById('tipo-entrega');
+const formaPagEl = document.getElementById('forma-pag');
+
+btnAbrePopup.addEventListener('click', () => {
+  if (carrinho.length === 0) {
+    alert('O carrinho está vazio!');
+    return;
+  }
+  if (!usuario.endereco || !usuario.numero_casa || !usuario.bairro) {
+    alert('Complete seu perfil (endereço, número e bairro) antes de finalizar o pedido.');
+    mostrarSecao('perfil');
+    return;
+  }
+  const totalItens = carrinho.reduce((a, b) => a + b.qty, 0);
+  if (totalItens < 3) {
+    alert('O pedido mínimo é de 3 produtos.');
+    return;
+  }
+  overlay.style.display = 'flex';
+});
+
+btnCancelar.addEventListener('click', () => {
+  overlay.style.display = 'none';
+});
+
+function calcularTaxaPorBairro(bairro, totalItens) {
+  if (totalItens >= 5) return 0;
+  const b = (bairro || '').trim().toLowerCase();
+  const taxa3 = ['maria manteiga'];
+  const taxa4 = ['santana', 'antonio lopez', 'quilombo novo', 'novo horizonte'];
+  if (taxa3.includes(b)) return 3;
+  if (taxa4.includes(b)) return 4;
+  return 0;
+}
+
+btnConfirmarWH.addEventListener('click', async () => {
+  const tipoEntrega = tipoEntregaEl.value;
+  const formaPag = formaPagEl.value;
+  const endereco = usuario.endereco;
+  const numero_casa = usuario.numero_casa;
+  const bairro = usuario.bairro;
+
+  if (!tipoEntrega || !formaPag) {
+    alert('Preencha todos os campos para concluir o pedido.');
+    return;
+  }
+
+  const totalItens = carrinho.reduce((a, b) => a + b.qty, 0);
+  const precoTotal = carrinho.reduce((s, i) => s + i.preco * i.qty, 0) + calcularTaxaPorBairro(bairro, totalItens);
+
+  const mensagem = encodeURIComponent(`*Pedido realizado:*
+- Nome: ${usuario.nome}
+- Endereço: ${endereco}, ${numero_casa}, ${bairro}
+- Forma de pagamento: ${formaPag}
+- Tipo de entrega: ${tipoEntrega}
+- Produtos: ${carrinho.map(i => `${i.nome} x${i.qty}`).join('\n')}
+- Total: R$ ${precoTotal.toFixed(2)}`);
+
+  const whatsappURL = `https://wa.me/5527997765557?text=${mensagem}`;
+  window.open(whatsappURL, '_blank');
+});
+</script>
+
+</body>
+</html>
